@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CASE RUSH">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CASE RUSH — симулятор кейсов</title>
+<style>
+:root{--bg:#0b101a;--panel:#151e2d;--panel2:#1d2a3d;--gold:#ffc857;--cyan:#62e6e0;--muted:#9aabc0;--text:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;padding-top:env(safe-area-inset-top);background:radial-gradient(circle at 50% -20%,#263d5a 0,#0b101a 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:18px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#0b101aeF;backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #ffffff12}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:19px}.logo span{color:var(--gold)}
+.wallet{background:#202b3c;border:1px solid #ffffff18;border-radius:14px;padding:8px 11px;font-weight:800;color:var(--gold);white-space:nowrap}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.hero{background:linear-gradient(135deg,#263d59,#172638 65%,#332a20);border:1px solid #ffffff20;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0005}
+.hero h1{font-size:25px;line-height:1.05;margin:0 0 8px}.hero p{color:#c4d2e3;margin:0;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.tab{border:1px solid #ffffff16;background:#151e2d;color:#b8c5d6;padding:10px 4px;border-radius:12px;font-weight:750;font-size:12px}
+.tab.active{background:#34465d;color:white;border-color:#7893b3}
+.section{display:none}.section.active{display:block}
+h2{font-size:19px;margin:18px 0 10px}.sub{color:var(--muted);font-size:13px;margin-top:-5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:linear-gradient(160deg,#1b293b,#121a27);border:1px solid #ffffff14;border-radius:17px;padding:12px;min-width:0}
+.case-art{height:110px;border-radius:12px;display:grid;place-items:center;font-size:56px;background:radial-gradient(circle,#405a76,#172334 72%);margin-bottom:10px;position:relative;overflow:hidden}
+.case-art:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffff18 50%,transparent 70%);transform:translateX(-100%);animation:shine 4s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.card h3{margin:0 0 4px;font-size:15px}.muted{color:var(--muted);font-size:12px}
+.price{color:var(--gold);font-weight:900;margin:9px 0}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;border:0;border-radius:12px;padding:11px 12px;font-weight:850;background:linear-gradient(135deg,#ffd875,#f4a928);color:#241a08;width:100%;cursor:pointer}
+button.secondary{background:#29394e;color:#edf5ff;border:1px solid #ffffff18}
+button:disabled{opacity:.45}
+.inventory{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:#172334;border:1px solid #ffffff12;padding:9px;border-radius:13px}
+.item .emoji{font-size:29px;width:42px;text-align:center}.item .info{flex:1;min-width:0}.item strong{display:block;font-size:13px}.item small{color:var(--muted)}
+.rarity{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
+.common{color:#b9c5d2}.rare{color:#5bb7ff}.epic{color:#c58aff}.legendary{color:#ffc857}.mythic{color:#ff718f}
+.reel{height:142px;overflow:hidden;border:1px solid #ffffff20;border-radius:16px;background:#101a28;display:flex;align-items:center;justify-content:center;margin:14px 0;position:relative}
+.reel-card{width:125px;height:112px;border-radius:12px;background:#26384d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid #ffffff25}
+.reel-card .big{font-size:43px}.reel-card b{font-size:11px;text-align:center}
+.result{text-align:center;padding:10px;color:var(--gold);font-weight:900;min-height:25px}
+.gamebox{background:#152235;border:1px solid #ffffff17;border-radius:18px;padding:15px;margin:12px 0}
+.gamebox h3{margin:0 0 6px}.gamebox p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tapgrid button{height:66px;font-size:25px;background:#263a53;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#111b29;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;color:var(--gold);font-size:18px}.stat small{color:var(--muted);font-size:10px}
+.notice{color:var(--muted);font-size:11px;line-height:1.4;margin-top:18px;text-align:center}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#f5c45b;color:#201707;padding:10px 16px;border-radius:30px;font-weight:900;z-index:10;display:none;box-shadow:0 8px 24px #0008;white-space:nowrap}
+footer{position:fixed;bottom:0;left:0;right:0;background:#0b101af2;border-top:1px solid #ffffff15;padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:4}
+footer span{font-size:11px;color:var(--muted)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="logo">CASE <span>RUSH</span></div><div class="wallet">🪙 <span id="gold">1000</span> GOLD</div></header>
+<main>
+<div class="hero"><h1>Открывай. Собирай. Побеждай.</h1><p>Фанатский симулятор кейсов с собственной валютой, коллекцией скинов и мини-играми.</p>
+<div class="stats"><div class="stat"><b id="opened">0</b><small>КЕЙСОВ</small></div><div class="stat"><b id="skinsCount">0</b><small>СКИНОВ</small></div><div class="stat"><b id="best">—</b><small>ЛУЧШАЯ РЕДКОСТЬ</small></div></div></div>
+<nav class="tabs">
+<button class="tab active" data-tab="cases">📦 Кейсы</button><button class="tab" data-tab="inventory">🎒 Скины</button><button class="tab" data-tab="games">🎯 Игры</button><button class="tab" data-tab="shop">🪙 Голда</button>
+</nav>
+<section id="cases" class="section active"><h2>Выбери кейс</h2><p class="sub">У каждого кейса свой набор наград.</p><div class="grid" id="caseGrid"></div>
+<div id="opening" style="display:none" class="gamebox"><h3 id="openingTitle">Открытие кейса</h3><div class="reel"><div class="reel-card"><div class="big" id="reelEmoji">🎁</div><b id="reelName">Удачи!</b></div></div><div class="result" id="openResult"></div><button id="again" class="secondary">Открыть ещё раз</button></div>
+</section>
+<section id="inventory" class="section"><h2>Твоя коллекция</h2><p class="sub">Продай ненужный скин и пополни баланс.</p><div id="inventoryList" class="inventory"></div></section>
+<section id="games" class="section"><h2>Мини-игры</h2><p class="sub">Играй и зарабатывай голду. Награды ограничены.</p>
+<div class="gamebox"><h3>⚡ Реакция</h3><p>Нажми «Старт», дождись зелёного сигнала и тапни как можно быстрее. Ранний тап — проигрыш.</p><button id="reactionStart">Старт</button><div class="result" id="reactionStatus">Готов?</div><button id="reactionTap" class="secondary" disabled>ТАП!</button></div>
+<div class="gamebox"><h3>🔢 Угадай число</h3><p>Загадано число от 1 до 5. Угадай с первой попытки — получи 80 голды.</p><div class="tapgrid" id="guessGrid"></div><div class="result" id="guessStatus">Выбери число</div></div>
+<div class="gamebox"><h3>🧠 Память</h3><p>Запомни последовательность из четырёх символов и повтори её.</p><button id="memoryStart">Начать</button><div class="result" id="memoryStatus">Награда: 60 голды</div><div class="tapgrid" id="memoryGrid"></div></div>
+</section>
+<section id="shop" class="section"><h2>Заработай голду</h2><p class="sub">Внутриигровая валюта — не настоящие деньги.</p><div class="grid">
+<div class="card"><div class="case-art">🪙</div><h3>Ежедневный бонус</h3><p class="muted">Забирай бесплатную награду.</p><div class="price">+250 GOLD</div><button id="daily">Забрать</button></div>
+<div class="card"><div class="case-art">🎁</div><h3>Подарок новичка</h3><p class="muted">Один раз на аккаунт.</p><div class="price">+500 GOLD</div><button id="starter">Получить</button></div>
+<div class="card"><div class="case-art">🔄</div><h3>Сброс прогресса</h3><p class="muted">Начать заново с 1000 голды.</p><div class="price">Бесплатно</div><button class="secondary" id="reset">Сбросить</button></div>
+</div></section>
+<p class="notice">CASE RUSH — независимый фанатский проект. Не связан с Standoff 2. Скины и голда существуют только внутри этой игры; реальные покупки и вывод денег не поддерживаются.</p>
+</main><div class="toast" id="toast"></div><footer><span>CASE RUSH • прогресс сохраняется на этом устройстве</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const skins=[
+{name:"Pixel Fang",emoji:"🗡️",rarity:"common",label:"Обычный",value:45},
+{name:"Neon Circuit",emoji:"🔫",rarity:"rare",label:"Редкий",value:100},
+{name:"Frostbite",emoji:"❄️",rarity:"rare",label:"Редкий",value:125},
+{name:"Cyber Dragon",emoji:"🐉",rarity:"epic",label:"Эпический",value:260},
+{name:"Solar Strike",emoji:"☀️",rarity:"epic",label:"Эпический",value:320},
+{name:"Golden Phantom",emoji:"👑",rarity:"legendary",label:"Легендарный",value:700},
+{name:"Void Reaper",emoji:"🌌",rarity:"mythic",label:"Мифический",value:1500},
+{name:"Crimson Edge",emoji:"🩸",rarity:"rare",label:"Редкий",value:140},
+{name:"Arctic Wolf",emoji:"🐺",rarity:"epic",label:"Эпический",value:350},
+{name:"Ruby Storm",emoji:"🔻",rarity:"legendary",label:"Легендарный",value:850},
+{name:"Phantom Crown",emoji:"👑",rarity:"mythic",label:"Мифический",value:1900},
+{name:"Toxic Viper",emoji:"🐍",rarity:"epic",label:"Эпический",value:290},
+{name:"Galaxy Blade",emoji:"🌠",rarity:"legendary",label:"Легендарный",value:950},
+{name:"Ember Claw",emoji:"🔥",rarity:"epic",label:"Эпический",value:380},
+{name:"Starfall",emoji:"☄️",rarity:"legendary",label:"Легендарный",value:1100},
+{name:"Abyss King",emoji:"🌀",rarity:"mythic",label:"Мифический",value:2200}
+];
+const cases=[
+{name:"Стартовый",emoji:"📦",price:100,desc:"Для первого открытия",pool:[0,0,0,1,1,2,3]},
+{name:"Неоновый",emoji:"💠",price:250,desc:"Яркие редкие скины",pool:[1,1,2,2,3,3,4,5]},
+{name:"Драконий",emoji:"🐲",price:500,desc:"Высокий риск — крутой дроп",pool:[2,3,3,4,4,5,5,6]},
+{name:"Красный шторм",emoji:"🌋",price:750,desc:"Огненная коллекция",pool:[7,7,8,8,9,10,10,12]},
+{name:"Ледяной",emoji:"🧊",price:900,desc:"Холодные и редкие находки",pool:[2,8,8,9,10,11,12,13]},
+{name:"Токсичный",emoji:"☣️",price:1200,desc:"Ядовитая коллекция",pool:[7,10,11,11,12,13,13,6]},
+{name:"Космический",emoji:"🌌",price:2000,desc:"Охота за мифическими скинами",pool:[5,6,9,10,11,12,13,14,15]}
+];
+let state={gold:1000,opened:0,inventory:[],best:"—",daily:false,starter:false};
+try{const saved=JSON.parse(localStorage.getItem("caserush-save"));if(saved)state={...state,...saved}}catch(e){}
+function save(){localStorage.setItem("caserush-save",JSON.stringify(state));render()}
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",1800)}
+function render(){
+$("gold").textContent=state.gold;$("opened").textContent=state.opened;$("skinsCount").textContent=state.inventory.length;$("best").textContent=state.best;
+$("daily").disabled=state.daily;$("daily").textContent=state.daily?"Уже получено":"Забрать";
+$("starter").disabled=state.starter;$("starter").textContent=state.starter?"Уже получено":"Получить";
+$("inventoryList").innerHTML=state.inventory.length?state.inventory.map((s,i)=>`<div class="item"><div class="emoji">${s.emoji}</div><div class="info"><strong>${s.name}</strong><small class="${s.rarity}">${s.label} • цена продажи ${s.value} G</small></div><button style="width:auto;padding:9px 12px" onclick="sell(${i})">Продать</button></div>`).join(""):'<div class="card muted">Пока пусто. Открой первый кейс!</div>';
+}
+function buildCases(){$("caseGrid").innerHTML=cases.map((c,i)=>`<div class="card"><div class="case-art">${c.emoji}</div><h3>${c.name}</h3><div class="muted">${c.desc}</div><div class="price">🪙 ${c.price} GOLD</div><button onclick="openCase(${i})">Открыть кейс</button></div>`).join("")}
+function openCase(i){
+const c=cases[i];if(state.gold<c.price){toast("Не хватает голды!");return}
+state.gold-=c.price;state.opened++;const s=skins[c.pool[Math.floor(Math.random()*c.pool.length)]];
+state.inventory.push(s);const ranks=["common","rare","epic","legendary","mythic"];const currentBest=skins.find(x=>x.label===state.best);if(!currentBest||ranks.indexOf(s.rarity)>ranks.indexOf(currentBest.rarity))state.best=s.label;
+$("opening").style.display="block";$("openingTitle").textContent=c.name+" — открытие";$("reelEmoji").textContent="✨";$("reelName").textContent="Крутим...";$("openResult").textContent="";
+let n=0;const timer=setInterval(()=>{const fake=skins[Math.floor(Math.random()*skins.length)];$("reelEmoji").textContent=fake.emoji;$("reelName").textContent=fake.name;n++;if(n>10){clearInterval(timer);$("reelEmoji").textContent=s.emoji;$("reelName").textContent=s.name;$("openResult").innerHTML=`ВЫПАЛО: <span class="${s.rarity}">${s.label.toUpperCase()}</span>`;save();$("opening").scrollIntoView({behavior:"smooth",block:"center"});}},100);
+$("again").onclick=()=>openCase(i);save();
+}
+function sell(i){const s=state.inventory.splice(i,1)[0];state.gold+=s.value;toast("Продано за "+s.value+" голды");save()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+$("daily").onclick=()=>{if(state.daily)return;state.daily=true;state.gold+=250;toast("+250 голды!");save()};
+$("starter").onclick=()=>{if(state.starter)return;state.starter=true;state.gold+=500;toast("+500 голды!");save()};
+$("reset").onclick=()=>{if(confirm("Точно сбросить весь прогресс?")){state={gold:1000,opened:0,inventory:[],best:"—",daily:false,starter:false};$("opening").style.display="none";save();toast("Прогресс сброшен")}};
+let reaction={mode:"idle",start:0,timer:null};
+$("reactionStart").onclick=()=>{clearTimeout(reaction.timer);reaction.mode="wait";$("reactionStatus").textContent="Жди зелёный сигнал...";$("reactionTap").disabled=false;$("reactionTap").style.background="#b94758";reaction.timer=setTimeout(()=>{reaction.mode="go";reaction.start=performance.now();$("reactionStatus").textContent="🟢 ЖМИ!";$("reactionTap").style.background="#239b70"},1200+Math.random()*2800)};
+$("reactionTap").onclick=()=>{if(reaction.mode==="wait"){clearTimeout(reaction.timer);reaction.mode="idle";$("reactionStatus").textContent="Слишком рано! Попробуй ещё.";$("reactionTap").disabled=true;$("reactionTap").style.background="";}else if(reaction.mode==="go"){const ms=Math.round(performance.now()-reaction.start);reaction.mode="idle";$("reactionTap").disabled=true;$("reactionTap").style.background="";let prize=ms<250?100:ms<400?60:ms<600?30:10;state.gold+=prize;$("reactionStatus").textContent=`${ms} мс — ты получил ${prize} голды!`;save()}};
+function buildGuess(){$("guessGrid").innerHTML=[1,2,3,4,5].map(n=>`<button onclick="guess(${n})">${n}</button>`).join("")}
+let secret=Math.ceil(Math.random()*5),guessDone=false;
+function guess(n){if(guessDone)return;guessDone=true;if(n===secret){state.gold+=80;$("guessStatus").textContent="Угадал! +80 голды 🎉"}else $("guessStatus").textContent=`Не угадал! Было число ${secret}.`;secret=Math.ceil(Math.random()*5);save();setTimeout(()=>{guessDone=false;$("guessStatus").textContent="Новая попытка — выбирай число";},1800)}
+const symbols=["🍒","⭐","💎","🔥","⚡","👑"];let sequence=[],memoryActive=false;
+$("memoryStart").onclick=()=>{sequence=Array.from({length:4},()=>symbols[Math.floor(Math.random()*symbols.length)]);memoryActive=false;$("memoryStatus").textContent=sequence.join("  ");$("memoryGrid").innerHTML="";setTimeout(()=>{$("memoryStatus").textContent="Повтори последовательность";memoryActive=true;let input=[];$("memoryGrid").innerHTML=symbols.map(x=>`<button>${x}</button>`).join("");[...$("memoryGrid").children].forEach((b)=>b.onclick=()=>{if(!memoryActive)return;input.push(b.textContent);if(input.length===4){memoryActive=false;if(input.join("")===sequence.join("")){state.gold+=60;$("memoryStatus").textContent="Идеально! +60 голды 🎉";save()}else $("memoryStatus").textContent="Не совпало! Попробуй ещё раз."}})},2200)};
+buildCases();buildGuess();render();
+</script>
+</body></html>
